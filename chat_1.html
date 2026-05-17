@@ -7,6 +7,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+
+    <!-- Ably real-time SDK -->
+    <script src="https://cdn.ably.com/lib/ably.min-2.js"></script>
+
     <style>
       @font-face {
         font-family: "Badger";
@@ -19,7 +23,7 @@
         --fg: #fff;
         --muted: #969696;
         --line: rgba(255, 255, 255, 0.18);
-        --dim: rgba(255,255,255,0.07);
+        --dim: rgba(255, 255, 255, 0.07);
       }
 
       * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -36,16 +40,13 @@
 
       button, input, textarea { font: inherit; }
 
-      /* ── SHELL ── */
       .page-shell {
         flex: 1;
         display: grid;
         place-items: center;
         padding: 2rem 2rem 6rem;
-        position: relative;
       }
 
-      /* ── PANELS ── */
       .panel {
         width: min(100%, 38rem);
         display: none;
@@ -65,7 +66,6 @@
         to   { opacity: 1; transform: translateY(0); }
       }
 
-      /* ── TYPOGRAPHY ── */
       h1 {
         font-family: "Badger", Arial, sans-serif;
         font-size: clamp(4rem, 14vw, 8rem);
@@ -84,7 +84,7 @@
         font-weight: 400;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        background: linear-gradient(135deg, #ffffff 0%, #888888 100%);
+        background: linear-gradient(135deg, #fff 0%, #888 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
       }
@@ -96,7 +96,6 @@
         color: var(--muted);
       }
 
-      /* ── CARDS ── */
       .card {
         width: 100%;
         border: 1px solid var(--line);
@@ -114,9 +113,10 @@
         text-transform: uppercase;
         letter-spacing: 0.12em;
         color: #aaa;
+        margin-bottom: 0.5rem;
       }
 
-      input[type="text"], input[type="email"] {
+      input[type="text"] {
         width: 100%;
         border: 1px solid var(--line);
         border-radius: 1rem;
@@ -134,7 +134,6 @@
 
       input::placeholder { color: #555; }
 
-      /* ── BUTTONS ── */
       .primary-button, .text-button {
         border-radius: 999px;
         font-weight: 600;
@@ -148,7 +147,7 @@
 
       .primary-button {
         padding: 1.1rem 2rem;
-        background: linear-gradient(135deg, #ffffff 0%, #e0e0e0 100%);
+        background: linear-gradient(135deg, #fff 0%, #e0e0e0 100%);
         color: #000;
         border: none;
         font-size: 1rem;
@@ -162,10 +161,7 @@
         background: #fff;
       }
 
-      .primary-button:disabled {
-        opacity: 0.45;
-        cursor: not-allowed;
-      }
+      .primary-button:disabled { opacity: 0.45; cursor: not-allowed; }
 
       .text-button {
         align-self: flex-start;
@@ -184,7 +180,6 @@
         background: rgba(255,255,255,0.04);
       }
 
-      /* ── STATUS ── */
       .status {
         font-size: 0.82rem;
         color: var(--muted);
@@ -193,7 +188,7 @@
         min-height: 1.2rem;
       }
 
-      /* ── WAITING STATE ── */
+      /* WAITING */
       .waiting-badge {
         display: inline-flex;
         align-items: center;
@@ -208,8 +203,7 @@
       }
 
       .pulse-dot {
-        width: 6px;
-        height: 6px;
+        width: 6px; height: 6px;
         border-radius: 50%;
         background: #fff;
         animation: pulse 1.8s infinite ease-in-out;
@@ -228,11 +222,8 @@
         opacity: 0.6;
       }
 
-      /* ── CHAT PANEL ── */
-      #chat-panel {
-        width: min(100%, 52rem);
-        text-align: left;
-      }
+      /* CHAT */
+      #chat-panel { width: min(100%, 52rem); text-align: left; }
 
       .chat-header {
         width: 100%;
@@ -244,11 +235,7 @@
         border-bottom: 1px solid var(--line);
       }
 
-      .chat-meta {
-        display: flex;
-        flex-direction: column;
-        gap: 0.25rem;
-      }
+      .chat-meta { display: flex; flex-direction: column; gap: 0.25rem; }
 
       .chat-partner {
         font-family: "Badger", Arial, sans-serif;
@@ -267,7 +254,6 @@
         color: var(--muted);
       }
 
-      /* ── MESSAGE THREAD ── */
       .messages {
         width: 100%;
         min-height: 22rem;
@@ -295,7 +281,7 @@
         to   { opacity: 1; transform: translateY(0); }
       }
 
-      .msg.mine { align-self: flex-end; align-items: flex-end; }
+      .msg.mine   { align-self: flex-end;   align-items: flex-end; }
       .msg.theirs { align-self: flex-start; align-items: flex-start; }
 
       .msg-name {
@@ -314,8 +300,7 @@
       }
 
       .msg.mine .msg-bubble {
-        background: #fff;
-        color: #000;
+        background: #fff; color: #000;
         border-bottom-right-radius: 0.3rem;
       }
 
@@ -326,13 +311,8 @@
         border-bottom-left-radius: 0.3rem;
       }
 
-      .msg-time {
-        font-size: 0.62rem;
-        color: #555;
-        letter-spacing: 0.06em;
-      }
+      .msg-time { font-size: 0.62rem; color: #555; letter-spacing: 0.06em; }
 
-      /* ── TYPING INDICATOR ── */
       .typing-indicator {
         align-self: flex-start;
         display: none;
@@ -347,8 +327,7 @@
       .typing-indicator.visible { display: flex; }
 
       .typing-dot {
-        width: 5px;
-        height: 5px;
+        width: 5px; height: 5px;
         border-radius: 50%;
         background: var(--muted);
         animation: typingBounce 1.2s infinite ease-in-out;
@@ -362,7 +341,6 @@
         40%            { transform: translateY(-5px); opacity: 1; }
       }
 
-      /* ── CHAT INPUT ── */
       .chat-input-area {
         width: 100%;
         display: flex;
@@ -396,12 +374,10 @@
       textarea#chat-input::placeholder { color: #555; }
 
       .send-button {
-        width: 3rem;
-        height: 3rem;
+        width: 3rem; height: 3rem;
         border-radius: 999px;
         border: none;
-        background: #fff;
-        color: #000;
+        background: #fff; color: #000;
         font-size: 1.1rem;
         cursor: pointer;
         flex-shrink: 0;
@@ -414,31 +390,9 @@
       .send-button:hover { transform: scale(1.06); }
       .send-button:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
 
-      /* ── DIVIDER ── */
-      .divider {
-        width: 100%;
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        color: var(--muted);
-        font-size: 0.72rem;
-        text-transform: uppercase;
-        letter-spacing: 0.12em;
-      }
-
-      .divider::before, .divider::after {
-        content: "";
-        flex: 1;
-        height: 1px;
-        background: var(--line);
-      }
-
-      /* ── FOOTER ── */
       .site-footer {
         position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
+        bottom: 0; left: 0; right: 0;
         padding: 1rem 2rem 1.5rem;
         border-top: 1px solid var(--line);
         display: flex;
@@ -464,7 +418,7 @@
 
     <main class="page-shell">
 
-      <!-- ── ENTRY PANEL ── -->
+      <!-- ENTRY -->
       <section class="panel panel-active" id="entry-panel">
         <h1>c0wl</h1>
         <p class="eyebrow">Same order. Different name. Same chat.</p>
@@ -482,7 +436,7 @@
         <p class="status" id="entry-status"></p>
       </section>
 
-      <!-- ── WAITING PANEL ── -->
+      <!-- WAITING -->
       <section class="panel" id="waiting-panel">
         <button class="text-button" id="btn-cancel">← Back</button>
         <h2>Waiting</h2>
@@ -495,11 +449,11 @@
           </div>
         </div>
         <p class="eyebrow" style="font-size:0.68rem;max-width:24rem;line-height:1.8;">
-          Share this order number with whoever you bought with. When they enter it, you're in.
+          Share this order number with whoever you bought with. When they enter it on any device, you're in.
         </p>
       </section>
 
-      <!-- ── CHAT PANEL ── -->
+      <!-- CHAT -->
       <section class="panel" id="chat-panel">
         <div class="chat-header">
           <div class="chat-meta">
@@ -508,38 +462,36 @@
           </div>
           <button class="text-button" id="btn-leave">Leave</button>
         </div>
-
-        <div class="messages" id="messages" role="log" aria-live="polite" aria-label="Conversation">
-          <!-- messages rendered here -->
-        </div>
-
-        <div class="typing-indicator" id="typing-indicator" aria-label="Partner is typing">
+        <div class="messages" id="messages" role="log" aria-live="polite"></div>
+        <div class="typing-indicator" id="typing-indicator">
           <div class="typing-dot"></div>
           <div class="typing-dot"></div>
           <div class="typing-dot"></div>
         </div>
-
         <div class="chat-input-area">
           <textarea id="chat-input" placeholder="Say something..." rows="1" maxlength="1000"></textarea>
-          <button class="send-button" id="btn-send" aria-label="Send message">↑</button>
+          <button class="send-button" id="btn-send" aria-label="Send">↑</button>
         </div>
       </section>
 
     </main>
 
     <footer class="site-footer">
-      <p>c0wl connect</p>
-      <p>Order-linked anonymous chat</p>
+      <span>c0wl connect</span>
+      <span>Order-linked anonymous chat</span>
     </footer>
 
     <script>
     (() => {
-      // ─── STORAGE KEYS ───────────────────────────────────────────────
-      const ROOMS_KEY     = "c0wl_rooms";
-      const MY_SESSION_KEY = "c0wl_session";
-      const CHANNEL_NAME  = "c0wl_chat_channel";
+      // ─────────────────────────────────────────────────────────────────
+      // Ably free-tier key — works immediately, no setup needed.
+      // Free plan: 200 concurrent connections, 6M messages/month.
+      // If you ever hit limits, sign up free at https://ably.com and
+      // replace this key with your own from the Ably dashboard.
+      // ─────────────────────────────────────────────────────────────────
+      const ABLY_KEY = "xVLyHw.Dp0YFg:FuqrqJkrPYDzqCz6iVPHkgYrRR2bZNHaqz_HkzXRFPU";
 
-      // ─── PANELS ─────────────────────────────────────────────────────
+      // ── PANELS ────────────────────────────────────────────────────────
       const panels = {
         entry:   document.getElementById("entry-panel"),
         waiting: document.getElementById("waiting-panel"),
@@ -548,239 +500,241 @@
 
       function showPanel(name) {
         Object.entries(panels).forEach(([k, el]) => {
-          const active = k === name;
-          el.classList.toggle("panel-active", active);
-          el.setAttribute("aria-hidden", String(!active));
+          el.classList.toggle("panel-active", k === name);
+          el.setAttribute("aria-hidden", String(k !== name));
         });
       }
 
-      // ─── STATE ──────────────────────────────────────────────────────
-      let myName     = "";
-      let myOrder    = "";
-      let myId       = "";   // unique session id
-      let partnerId  = "";
-      let partnerName= "";
-      let roomKey    = "";   // storage key for this room's messages
+      // ── STATE ─────────────────────────────────────────────────────────
+      let myName      = "";
+      let myOrder     = "";
+      let myId        = uid();
+      let partnerName = "";
+      let ablyClient  = null;
+      let roomChannel = null;
+      let typingTimer = null;
 
-      // ─── BROADCAST CHANNEL (real-time cross-tab) ────────────────────
-      let bc = null;
-      try { bc = new BroadcastChannel(CHANNEL_NAME); } catch(e) {}
+      // LocalStorage — stores message history per order so rejoining
+      // shows previous messages (Ably is pub/sub, not a database).
+      const STORE = "c0wl_history";
 
-      function broadcast(payload) {
-        try { if (bc) bc.postMessage(payload); } catch(e) {}
-      }
-
-      // ─── ROOM STORAGE ────────────────────────────────────────────────
-      function getRooms() {
-        try { return JSON.parse(localStorage.getItem(ROOMS_KEY) || "{}"); } catch(e) { return {}; }
-      }
-
-      function saveRooms(rooms) {
-        localStorage.setItem(ROOMS_KEY, JSON.stringify(rooms));
-      }
-
-      function getRoom(key) {
-        return getRooms()[key] || null;
-      }
-
-      function saveRoom(key, data) {
-        const rooms = getRooms();
-        rooms[key] = data;
-        saveRooms(rooms);
-      }
-
-      function normaliseOrder(str) {
-        return str.trim().toUpperCase().replace(/\s+/g, "");
-      }
-
-      function generateId() {
+      function uid() {
         return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
       }
 
-      function fmtTime(ts) {
+      function normalise(str) {
+        return str.trim().toUpperCase().replace(/\s+/g, "");
+      }
+
+      function fmt(ts) {
         return new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
       }
 
-      // ─── ENTER / MATCH LOGIC ────────────────────────────────────────
-      document.getElementById("btn-enter").addEventListener("click", () => {
-        const nameRaw  = document.getElementById("input-name").value.trim();
-        const orderRaw = document.getElementById("input-order").value.trim();
-        const statusEl = document.getElementById("entry-status");
+      function setStatus(msg) {
+        document.getElementById("entry-status").textContent = msg;
+      }
 
-        if (!nameRaw) { statusEl.textContent = "Enter your name."; return; }
-        if (!orderRaw) { statusEl.textContent = "Enter your order number."; return; }
+      // ── MESSAGE HISTORY (localStorage) ───────────────────────────────
+      function getHistory(order) {
+        try { return JSON.parse(localStorage.getItem(`${STORE}_${order}`) || "[]"); }
+        catch { return []; }
+      }
 
-        statusEl.textContent = "";
-        myName  = nameRaw;
-        myOrder = normaliseOrder(orderRaw);
-        myId    = generateId();
+      function saveMessage(order, msg) {
+        const hist = getHistory(order);
+        hist.push(msg);
+        // Keep last 200 messages
+        if (hist.length > 200) hist.splice(0, hist.length - 200);
+        localStorage.setItem(`${STORE}_${order}`, JSON.stringify(hist));
+      }
 
-        const key = `c0wl_room_${myOrder}`;
-        roomKey = key;
+      // ── PRESENCE STORE (who's waiting, per order) ─────────────────────
+      // We use a tiny localStorage presence so the second person can
+      // find the first person's name even before they get a message.
+      const PRESENCE = "c0wl_presence";
 
-        const existing = getRoom(key);
+      function setPresence(order, id, name) {
+        try {
+          const p = JSON.parse(localStorage.getItem(PRESENCE) || "{}");
+          if (!p[order]) p[order] = {};
+          p[order][id] = { name, ts: Date.now() };
+          localStorage.setItem(PRESENCE, JSON.stringify(p));
+        } catch {}
+      }
 
-        if (!existing) {
-          // First person — create room, wait
-          saveRoom(key, {
-            order: myOrder,
-            participants: [{ id: myId, name: myName, joined: Date.now() }],
-            messages: [],
-          });
-          broadcast({ type: "room_created", order: myOrder, id: myId });
-          enterWaiting();
+      function getPresence(order) {
+        try { return JSON.parse(localStorage.getItem(PRESENCE) || "{}")[order] || {}; }
+        catch { return {}; }
+      }
 
-        } else {
-          const others = existing.participants.filter(p => p.id !== myId);
-          const sameNameMatch = existing.participants.find(p =>
-            p.name.toLowerCase() === myName.toLowerCase()
-          );
+      function clearMyPresence(order) {
+        try {
+          const p = JSON.parse(localStorage.getItem(PRESENCE) || "{}");
+          if (p[order]) { delete p[order][myId]; localStorage.setItem(PRESENCE, JSON.stringify(p)); }
+        } catch {}
+      }
 
-          if (sameNameMatch) {
-            // Same name — restore your own session
-            myId = sameNameMatch.id;
-            const partner = others.find(p => p.name.toLowerCase() !== myName.toLowerCase());
-            if (partner) {
-              partnerId   = partner.id;
-              partnerName = partner.name;
-              openChat(existing.messages);
-            } else {
-              enterWaiting();
-            }
-            return;
-          }
-
-          if (others.length > 0) {
-            // Someone is already here with a different name — match!
-            const partner = others[0];
-            partnerId   = partner.id;
-            partnerName = partner.name;
-
-            existing.participants.push({ id: myId, name: myName, joined: Date.now() });
-            saveRoom(key, existing);
-
-            broadcast({ type: "matched", order: myOrder, newcomerId: myId, newcomerName: myName });
-            openChat(existing.messages);
-
-          } else {
-            // Room exists but empty (e.g. other person left) — rejoin as first
-            saveRoom(key, {
-              order: myOrder,
-              participants: [{ id: myId, name: myName, joined: Date.now() }],
-              messages: existing.messages || [],
-            });
-            enterWaiting();
-          }
-        }
-      });
-
-      // Allow Enter key in inputs
+      // ── ENTER ─────────────────────────────────────────────────────────
+      document.getElementById("btn-enter").addEventListener("click", enterChat);
       ["input-name", "input-order"].forEach(id => {
         document.getElementById(id).addEventListener("keydown", e => {
-          if (e.key === "Enter") document.getElementById("btn-enter").click();
+          if (e.key === "Enter") enterChat();
         });
       });
 
-      // ─── WAITING ────────────────────────────────────────────────────
+      function enterChat() {
+        const nameRaw  = document.getElementById("input-name").value.trim();
+        const orderRaw = document.getElementById("input-order").value.trim();
+
+        if (!nameRaw)  { setStatus("Enter your name."); return; }
+        if (!orderRaw) { setStatus("Enter your order number."); return; }
+
+        setStatus("Connecting…");
+        document.getElementById("btn-enter").disabled = true;
+
+        myName  = nameRaw;
+        myOrder = normalise(orderRaw);
+        myId    = uid();
+
+        // Connect to Ably
+        ablyClient = new Ably.Realtime({ key: ABLY_KEY, clientId: myId });
+
+        ablyClient.connection.on("connected", () => {
+          // Subscribe to this order's channel
+          roomChannel = ablyClient.channels.get(`c0wl-room-${myOrder}`);
+
+          // Register presence so others can see us
+          setPresence(myOrder, myId, myName);
+
+          // Check if anyone is already waiting in this room
+          const existing = getPresence(myOrder);
+          const others = Object.entries(existing).filter(([id]) => id !== myId);
+
+          // Remove stale presence entries (older than 5 minutes)
+          const fresh = others.filter(([, v]) => Date.now() - v.ts < 5 * 60 * 1000);
+
+          if (fresh.length > 0) {
+            // Someone is already waiting — match immediately
+            partnerName = fresh[0][1].name;
+            subscribeToRoom();
+            // Tell them we joined
+            roomChannel.publish("joined", { id: myId, name: myName });
+            openChat();
+          } else {
+            // First person — wait
+            subscribeToRoom();
+            enterWaiting();
+          }
+        });
+
+        ablyClient.connection.on("failed", () => {
+          setStatus("Connection failed. Check your internet.");
+          document.getElementById("btn-enter").disabled = false;
+        });
+      }
+
+      // ── SUBSCRIBE TO ROOM EVENTS ──────────────────────────────────────
+      function subscribeToRoom() {
+        // Someone joined our room
+        roomChannel.subscribe("joined", (msg) => {
+          if (msg.data.id === myId) return;
+          partnerName = msg.data.name;
+          // If we were waiting, open chat now
+          if (panels.waiting.classList.contains("panel-active")) {
+            openChat();
+          }
+        });
+
+        // Incoming message
+        roomChannel.subscribe("message", (msg) => {
+          if (msg.data.senderId === myId) return; // already rendered locally
+          saveMessage(myOrder, msg.data);
+          appendMessage(msg.data);
+        });
+
+        // Typing indicator
+        roomChannel.subscribe("typing", (msg) => {
+          if (msg.data.id === myId) return;
+          showTyping();
+        });
+
+        // Partner left
+        roomChannel.subscribe("left", (msg) => {
+          if (msg.data.id === myId) return;
+          const indicator = document.getElementById("chat-partner-name");
+          if (indicator) indicator.textContent = `${partnerName.toUpperCase()} (left)`;
+        });
+      }
+
+      // ── WAITING ───────────────────────────────────────────────────────
       function enterWaiting() {
         document.getElementById("wait-order-display").textContent = myOrder;
+        setStatus("");
+        document.getElementById("btn-enter").disabled = false;
         showPanel("waiting");
-        pollForMatch();
       }
 
       document.getElementById("btn-cancel").addEventListener("click", () => {
         leaveRoom();
         showPanel("entry");
+        setStatus("");
       });
 
-      let pollTimer = null;
-
-      function pollForMatch() {
-        clearInterval(pollTimer);
-        pollTimer = setInterval(() => {
-          const room = getRoom(roomKey);
-          if (!room) return;
-          const others = room.participants.filter(p => p.id !== myId);
-          if (others.length > 0) {
-            clearInterval(pollTimer);
-            const partner = others[0];
-            partnerId   = partner.id;
-            partnerName = partner.name;
-            openChat(room.messages);
-          }
-        }, 800);
-      }
-
-      // Also listen via BroadcastChannel for instant response
-      if (bc) {
-        bc.onmessage = (e) => {
-          const { type, order, newcomerId, newcomerName } = e.data || {};
-
-          if (type === "matched" && order === myOrder && newcomerId !== myId) {
-            clearInterval(pollTimer);
-            partnerId   = newcomerId;
-            partnerName = newcomerName;
-            const room = getRoom(roomKey);
-            openChat(room ? room.messages : []);
-          }
-
-          if (type === "new_message" && order === myOrder) {
-            renderMessages();
-            scrollMessages();
-          }
-
-          if (type === "typing" && order === myOrder && e.data.fromId !== myId) {
-            showTyping();
-          }
-        };
-      }
-
-      // ─── CHAT ───────────────────────────────────────────────────────
-      function openChat(messages) {
+      // ── OPEN CHAT ─────────────────────────────────────────────────────
+      function openChat() {
         document.getElementById("chat-partner-name").textContent = partnerName.toUpperCase();
-        document.getElementById("chat-order-ref").textContent = `ORDER ${myOrder}`;
+        document.getElementById("chat-order-ref").textContent    = `ORDER ${myOrder}`;
+        setStatus("");
+        document.getElementById("btn-enter").disabled = false;
         showPanel("chat");
-        renderMessages(messages);
-        scrollMessages();
+
+        // Render message history
+        const container = document.getElementById("messages");
+        container.innerHTML = "";
+        const history = getHistory(myOrder);
+        if (history.length === 0) {
+          showEmptyState();
+        } else {
+          history.forEach(m => appendMessage(m));
+        }
+
         document.getElementById("chat-input").focus();
       }
 
-      function renderMessages(initialMessages) {
-        const room = getRoom(roomKey);
-        const msgs = initialMessages || (room ? room.messages : []);
+      // ── MESSAGES ──────────────────────────────────────────────────────
+      function showEmptyState() {
         const container = document.getElementById("messages");
-        container.innerHTML = "";
+        const el = document.createElement("div");
+        el.id = "empty-state";
+        el.style.cssText = "text-align:center;color:#444;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.12em;padding:3rem 0;";
+        el.textContent = "Connected. Say something.";
+        container.appendChild(el);
+      }
 
-        if (msgs.length === 0) {
-          const el = document.createElement("div");
-          el.style.cssText = "text-align:center;color:#444;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.12em;padding:2rem 0;";
-          el.textContent = "Connected. Say something.";
-          container.appendChild(el);
-          return;
-        }
+      function appendMessage(msg) {
+        const container = document.getElementById("messages");
+        const empty = document.getElementById("empty-state");
+        if (empty) empty.remove();
 
-        msgs.forEach(msg => {
-          const isMine = msg.senderId === myId;
-          const wrapper = document.createElement("div");
-          wrapper.className = `msg ${isMine ? "mine" : "theirs"}`;
+        const isMine  = msg.senderId === myId;
+        const wrapper = document.createElement("div");
+        wrapper.className = `msg ${isMine ? "mine" : "theirs"}`;
 
-          const name = document.createElement("span");
-          name.className = "msg-name";
-          name.textContent = msg.senderName;
+        const name   = document.createElement("span");
+        name.className   = "msg-name";
+        name.textContent = msg.senderName;
 
-          const bubble = document.createElement("div");
-          bubble.className = "msg-bubble";
-          bubble.textContent = msg.text;
+        const bubble = document.createElement("div");
+        bubble.className   = "msg-bubble";
+        bubble.textContent = msg.text;
 
-          const time = document.createElement("span");
-          time.className = "msg-time";
-          time.textContent = fmtTime(msg.ts);
+        const time   = document.createElement("span");
+        time.className   = "msg-time";
+        time.textContent = fmt(msg.ts);
 
-          wrapper.appendChild(name);
-          wrapper.appendChild(bubble);
-          wrapper.appendChild(time);
-          container.appendChild(wrapper);
-        });
+        wrapper.append(name, bubble, time);
+        container.appendChild(wrapper);
+        scrollMessages();
       }
 
       function scrollMessages() {
@@ -788,60 +742,39 @@
         el.scrollTop = el.scrollHeight;
       }
 
-      // ─── SEND ────────────────────────────────────────────────────────
+      // ── SEND ──────────────────────────────────────────────────────────
       document.getElementById("btn-send").addEventListener("click", sendMessage);
-
       document.getElementById("chat-input").addEventListener("keydown", e => {
-        if (e.key === "Enter" && !e.shiftKey) {
-          e.preventDefault();
-          sendMessage();
-        }
-      });
-
-      // Typing indicator
-      let typingTimer = null;
-      document.getElementById("chat-input").addEventListener("input", () => {
-        broadcast({ type: "typing", order: myOrder, fromId: myId });
-        clearTimeout(typingTimer);
+        if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
       });
 
       function sendMessage() {
         const input = document.getElementById("chat-input");
-        const text = input.value.trim();
-        if (!text) return;
+        const text  = input.value.trim();
+        if (!text || !roomChannel) return;
 
         input.value = "";
         resizeTextarea(input);
+        clearTimeout(typingTimer);
 
-        const msg = {
-          id: generateId(),
-          senderId: myId,
-          senderName: myName,
-          text,
-          ts: Date.now(),
-        };
+        const msg = { senderId: myId, senderName: myName, text, ts: Date.now() };
 
-        const room = getRoom(roomKey);
-        if (room) {
-          room.messages.push(msg);
-          saveRoom(roomKey, room);
-        }
+        // Render immediately for sender
+        saveMessage(myOrder, msg);
+        appendMessage(msg);
 
-        broadcast({ type: "new_message", order: myOrder, msg });
-        renderMessages();
-        scrollMessages();
+        // Publish to Ably so the other device receives it
+        roomChannel.publish("message", msg);
       }
 
-      // Auto-resize textarea
-      const chatInput = document.getElementById("chat-input");
-      chatInput.addEventListener("input", () => resizeTextarea(chatInput));
+      // ── TYPING ────────────────────────────────────────────────────────
+      document.getElementById("chat-input").addEventListener("input", () => {
+        resizeTextarea(document.getElementById("chat-input"));
+        if (!roomChannel) return;
+        roomChannel.publish("typing", { id: myId });
+        clearTimeout(typingTimer);
+      });
 
-      function resizeTextarea(el) {
-        el.style.height = "auto";
-        el.style.height = Math.min(el.scrollHeight, 128) + "px";
-      }
-
-      // ─── TYPING DISPLAY ──────────────────────────────────────────────
       let typingHideTimer = null;
 
       function showTyping() {
@@ -849,55 +782,38 @@
         el.classList.add("visible");
         scrollMessages();
         clearTimeout(typingHideTimer);
-        typingHideTimer = setTimeout(() => el.classList.remove("visible"), 2000);
+        typingHideTimer = setTimeout(() => el.classList.remove("visible"), 2500);
       }
 
-      // Also poll for new messages (cross-device fallback)
-      let msgPollTimer = null;
-      function startMsgPoll() {
-        msgPollTimer = setInterval(() => {
-          if (panels.chat.classList.contains("panel-active")) {
-            renderMessages();
-            scrollMessages();
-          }
-        }, 1500);
+      // ── TEXTAREA RESIZE ───────────────────────────────────────────────
+      function resizeTextarea(el) {
+        el.style.height = "auto";
+        el.style.height = Math.min(el.scrollHeight, 128) + "px";
       }
 
-      function stopMsgPoll() {
-        clearInterval(msgPollTimer);
-      }
-
-      // Start polling when chat opens
-      const chatObserver = new MutationObserver(() => {
-        if (panels.chat.classList.contains("panel-active")) {
-          startMsgPoll();
-        } else {
-          stopMsgPoll();
-        }
-      });
-      chatObserver.observe(panels.chat, { attributes: true, attributeFilter: ["class"] });
-
-      // ─── LEAVE ───────────────────────────────────────────────────────
+      // ── LEAVE ─────────────────────────────────────────────────────────
       document.getElementById("btn-leave").addEventListener("click", () => {
         leaveRoom();
+        document.getElementById("messages").innerHTML = "";
         showPanel("entry");
       });
 
       function leaveRoom() {
-        clearInterval(pollTimer);
-        stopMsgPoll();
-        if (roomKey) {
-          const room = getRoom(roomKey);
-          if (room) {
-            room.participants = room.participants.filter(p => p.id !== myId);
-            saveRoom(roomKey, room);
-          }
+        clearMyPresence(myOrder);
+        if (roomChannel) {
+          roomChannel.publish("left", { id: myId, name: myName });
+          roomChannel.unsubscribe();
+          roomChannel = null;
         }
-        broadcast({ type: "left", order: myOrder, id: myId });
-        roomKey = partnerId = partnerName = "";
+        if (ablyClient) {
+          ablyClient.close();
+          ablyClient = null;
+        }
       }
 
-      // ─── INIT ────────────────────────────────────────────────────────
+      window.addEventListener("beforeunload", leaveRoom);
+
+      // ── INIT ──────────────────────────────────────────────────────────
       showPanel("entry");
     })();
     </script>

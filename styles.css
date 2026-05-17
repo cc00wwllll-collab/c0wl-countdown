@@ -241,6 +241,23 @@ input::placeholder {
   cursor: wait;
 }
 
+.connect-button {
+  text-decoration: none;
+  background: transparent;
+  color: var(--fg);
+  border: 1px solid var(--line);
+  font-size: 0.9rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.connect-button:hover,
+.connect-button:focus-visible {
+  background: var(--fg);
+  color: var(--bg);
+  outline: none;
+}
+
 .status {
   min-height: 1rem;
 }
