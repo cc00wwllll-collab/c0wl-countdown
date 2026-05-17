@@ -1,0 +1,276 @@
+@font-face {
+  font-family: "Badger";
+  src: url("./Badger.ttf") format("truetype");
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #000;
+  --fg: #fff;
+  --muted: #969696;
+  --line: rgba(255, 255, 255, 0.18);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: "Space Grotesk", "Helvetica Neue", sans-serif;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.page-shell {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+}
+
+.panel {
+  width: min(100%, 36rem);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  text-align: center;
+}
+
+.panel-active {
+  display: flex;
+}
+
+#coordinate-panel {
+  position: relative;
+  overflow: hidden;
+  width: min(100%, 68rem);
+  min-height: 36rem;
+  justify-content: center;
+  padding: 2rem;
+  border: 1px solid var(--line);
+  border-radius: 2rem;
+  background:
+    radial-gradient(circle at top, rgba(255, 255, 255, 0.08), transparent 36%),
+    linear-gradient(180deg, rgba(20, 20, 20, 0.96), rgba(0, 0, 0, 0.98));
+}
+
+#coordinate-panel > *:not(.train-scene) {
+  position: relative;
+  z-index: 1;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-family: "Badger", Arial, sans-serif;
+  font-size: clamp(4rem, 14vw, 8rem);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
+}
+
+h2 {
+  font-family: "Badger", Arial, sans-serif;
+  font-size: clamp(2rem, 7vw, 3rem);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.eyebrow,
+.helper-text,
+.status,
+.text-button,
+.field-label,
+.time-block small {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.eyebrow,
+.helper-text,
+.status,
+.time-block small {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.countdown {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.time-block {
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  padding: 1rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.time-block span {
+  font-family: "Badger", Arial, sans-serif;
+  font-size: clamp(1.8rem, 6vw, 3rem);
+  line-height: 1;
+}
+
+.purchase-card {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  align-items: stretch;
+}
+
+.coordinate-card {
+  width: 100%;
+  max-width: 34rem;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  padding: 1.75rem 1.25rem;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(10px);
+}
+
+.coordinate-value {
+  font-family: "Badger", Arial, sans-serif;
+  font-size: clamp(2rem, 7vw, 3.25rem);
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+}
+
+.train-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.train {
+  position: absolute;
+  width: min(44vw, 28rem);
+  aspect-ratio: 16 / 9;
+  opacity: 0.32;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-position: center;
+  filter: grayscale(1) contrast(1.1);
+}
+
+.train-left {
+  left: -2rem;
+  bottom: 2rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360'%3E%3Crect width='640' height='360' fill='none'/%3E%3Crect x='76' y='126' width='320' height='112' rx='24' fill='white'/%3E%3Cpath d='M392 158h92c26 0 46 20 46 46v34H392z' fill='white'/%3E%3Crect x='110' y='154' width='62' height='34' rx='8' fill='black'/%3E%3Crect x='188' y='154' width='62' height='34' rx='8' fill='black'/%3E%3Crect x='266' y='154' width='62' height='34' rx='8' fill='black'/%3E%3Ccircle cx='168' cy='254' r='28' fill='white'/%3E%3Ccircle cx='168' cy='254' r='12' fill='black'/%3E%3Ccircle cx='332' cy='254' r='28' fill='white'/%3E%3Ccircle cx='332' cy='254' r='12' fill='black'/%3E%3Ccircle cx='470' cy='254' r='28' fill='white'/%3E%3Ccircle cx='470' cy='254' r='12' fill='black'/%3E%3Crect x='58' y='282' width='506' height='10' rx='5' fill='white'/%3E%3C/svg%3E");
+}
+
+.train-right {
+  right: -1rem;
+  top: 2rem;
+  transform: scaleX(-1);
+  opacity: 0.22;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360'%3E%3Crect width='640' height='360' fill='none'/%3E%3Crect x='104' y='110' width='264' height='132' rx='26' fill='white'/%3E%3Cpath d='M362 144h132c24 0 44 20 44 44v54H362z' fill='white'/%3E%3Cpath d='M140 146h68v42h-68z' fill='black'/%3E%3Cpath d='M222 146h68v42h-68z' fill='black'/%3E%3Cpath d='M412 168h78v28h-78z' fill='black'/%3E%3Ccircle cx='184' cy='258' r='30' fill='white'/%3E%3Ccircle cx='184' cy='258' r='13' fill='black'/%3E%3Ccircle cx='332' cy='258' r='30' fill='white'/%3E%3Ccircle cx='332' cy='258' r='13' fill='black'/%3E%3Ccircle cx='476' cy='258' r='30' fill='white'/%3E%3Ccircle cx='476' cy='258' r='13' fill='black'/%3E%3Crect x='80' y='290' width='488' height='10' rx='5' fill='white'/%3E%3C/svg%3E");
+}
+
+.field-label {
+  text-align: left;
+  font-size: 0.75rem;
+}
+
+input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: transparent;
+  color: var(--fg);
+  padding: 0.9rem 1rem;
+}
+
+input::placeholder {
+  color: #777;
+}
+
+.primary-button,
+.text-button {
+  border: 1px solid var(--fg);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, opacity 150ms ease;
+}
+
+.primary-button {
+  padding: 0.95rem 1.8rem;
+}
+
+.text-button {
+  align-self: flex-start;
+  padding: 0.5rem 0.8rem;
+  border-color: var(--line);
+}
+
+.primary-button:hover,
+.primary-button:focus-visible,
+.text-button:hover,
+.text-button:focus-visible {
+  background: var(--fg);
+  color: var(--bg);
+  outline: none;
+}
+
+.primary-button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.status {
+  min-height: 1rem;
+}
+
+@media (max-width: 640px) {
+  .page-shell {
+    padding: 1.25rem;
+  }
+
+  .countdown {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #coordinate-panel {
+    min-height: 30rem;
+    padding: 1.25rem;
+  }
+
+  .train {
+    width: 18rem;
+    opacity: 0.2;
+  }
+
+  .train-left {
+    left: -5rem;
+    bottom: 0.5rem;
+  }
+
+  .train-right {
+    right: -5rem;
+    top: 1rem;
+  }
+}

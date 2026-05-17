@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>c0wl</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="page-shell">
+      <section class="panel panel-active" id="landing-panel" aria-labelledby="brand-title">
+        <h1 id="brand-title">c0wl</h1>
+        <button id="raffle-button" class="primary-button" type="button">Enter the raffle</button>
+      </section>
+
+      <section class="panel" id="countdown-panel" aria-labelledby="countdown-title" aria-hidden="true">
+        <button id="back-button" class="text-button" type="button">Back</button>
+        <h2 id="countdown-title">Time left</h2>
+        <div class="countdown" aria-live="polite">
+          <div class="time-block">
+            <span id="days">00</span>
+            <small>Days</small>
+          </div>
+          <div class="time-block">
+            <span id="hours">00</span>
+            <small>Hours</small>
+          </div>
+          <div class="time-block">
+            <span id="minutes">00</span>
+            <small>Minutes</small>
+          </div>
+          <div class="time-block">
+            <span id="seconds">00</span>
+            <small>Seconds</small>
+          </div>
+        </div>
+
+        <form id="purchase-form" class="purchase-card">
+          <label class="field-label" for="email">Email</label>
+          <input id="email" name="email" type="email" placeholder="you@example.com" required />
+          <button id="buy-button" class="primary-button" type="submit">Buy unique code</button>
+        </form>
+
+        <p id="status" class="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel" id="redeem-panel" aria-labelledby="redeem-title" aria-hidden="true">
+        <button id="redeem-back-button" class="text-button" type="button">Back</button>
+        <h2 id="redeem-title">Enter code</h2>
+        <form id="redeem-form" class="purchase-card">
+          <label class="field-label" for="unique-code">Unique code</label>
+          <input
+            id="unique-code"
+            name="unique-code"
+            type="text"
+            placeholder="C0WL-A7K9Q-X2M4T"
+            autocomplete="off"
+            required
+          />
+          <button id="redeem-button" class="primary-button" type="submit">Reveal coordinate</button>
+        </form>
+        <p id="redeem-status" class="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel" id="coordinate-panel" aria-labelledby="coordinate-title" aria-hidden="true">
+        <div class="train-scene" aria-hidden="true">
+          <div class="train train-left"></div>
+          <div class="train train-right"></div>
+        </div>
+        <button id="coordinate-back-button" class="text-button" type="button">Back</button>
+        <h2 id="coordinate-title">Coordinate</h2>
+        <div class="coordinate-card">
+          <p id="coordinate-value" class="coordinate-value">00.0000, 00.0000</p>
+        </div>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script src="https://js.paystack.co/v2/inline.js"></script>
+    <script src="./config.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

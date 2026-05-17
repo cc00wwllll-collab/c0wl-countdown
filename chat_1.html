@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>c0wl — connect</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+      @font-face {
+        font-family: "Badger";
+        src: url("./Badger.ttf") format("truetype");
+      }
+
+      :root {
+        color-scheme: dark;
+        --bg: #000;
+        --fg: #fff;
+        --muted: #969696;
+        --line: rgba(255, 255, 255, 0.18);
+        --dim: rgba(255,255,255,0.07);
+      }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+
+      body {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        background: var(--bg);
+        color: var(--fg);
+        font-family: "Space Grotesk", "Helvetica Neue", sans-serif;
+        overflow-x: hidden;
+      }
+
+      button, input, textarea { font: inherit; }
+
+      /* ── SHELL ── */
+      .page-shell {
+        flex: 1;
+        display: grid;
+        place-items: center;
+        padding: 2rem 2rem 6rem;
+        position: relative;
+      }
+
+      /* ── PANELS ── */
+      .panel {
+        width: min(100%, 38rem);
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.5rem;
+        text-align: center;
+      }
+
+      .panel-active {
+        display: flex;
+        animation: fadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(14px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+
+      /* ── TYPOGRAPHY ── */
+      h1 {
+        font-family: "Badger", Arial, sans-serif;
+        font-size: clamp(4rem, 14vw, 8rem);
+        font-weight: 400;
+        letter-spacing: 0.08em;
+        text-transform: lowercase;
+        background: linear-gradient(180deg, #fff 0%, #aaa 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        filter: drop-shadow(0 4px 12px rgba(255,255,255,0.1));
+      }
+
+      h2 {
+        font-family: "Badger", Arial, sans-serif;
+        font-size: clamp(2.5rem, 8vw, 3.5rem);
+        font-weight: 400;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        background: linear-gradient(135deg, #ffffff 0%, #888888 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .eyebrow {
+        font-size: 0.78rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      /* ── CARDS ── */
+      .card {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 1.5rem;
+        padding: 1.75rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        background: #000;
+      }
+
+      .field-label {
+        text-align: left;
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: #aaa;
+      }
+
+      input[type="text"], input[type="email"] {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 1rem;
+        background: #000;
+        color: var(--fg);
+        padding: 1rem 1.25rem;
+        transition: all 0.25s ease;
+      }
+
+      input:focus {
+        outline: none;
+        border-color: rgba(255,255,255,0.5);
+        box-shadow: 0 0 0 2px rgba(255,255,255,0.08);
+      }
+
+      input::placeholder { color: #555; }
+
+      /* ── BUTTONS ── */
+      .primary-button, .text-button {
+        border-radius: 999px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+      }
+
+      .primary-button {
+        padding: 1.1rem 2rem;
+        background: linear-gradient(135deg, #ffffff 0%, #e0e0e0 100%);
+        color: #000;
+        border: none;
+        font-size: 1rem;
+        letter-spacing: 0.04em;
+        width: 100%;
+      }
+
+      .primary-button:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(255,255,255,0.2);
+        background: #fff;
+      }
+
+      .primary-button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .text-button {
+        align-self: flex-start;
+        padding: 0.6rem 1rem;
+        background: transparent;
+        color: var(--muted);
+        border: 1px solid var(--line);
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+      }
+
+      .text-button:hover {
+        color: var(--fg);
+        border-color: var(--fg);
+        background: rgba(255,255,255,0.04);
+      }
+
+      /* ── STATUS ── */
+      .status {
+        font-size: 0.82rem;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        min-height: 1.2rem;
+      }
+
+      /* ── WAITING STATE ── */
+      .waiting-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 0.6rem 1.25rem;
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--muted);
+      }
+
+      .pulse-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #fff;
+        animation: pulse 1.8s infinite ease-in-out;
+      }
+
+      @keyframes pulse {
+        0%, 100% { opacity: 0.2; transform: scale(0.8); }
+        50%       { opacity: 1;   transform: scale(1.1); }
+      }
+
+      .order-display {
+        font-family: "Badger", Arial, sans-serif;
+        font-size: 1.6rem;
+        letter-spacing: 0.12em;
+        color: #fff;
+        opacity: 0.6;
+      }
+
+      /* ── CHAT PANEL ── */
+      #chat-panel {
+        width: min(100%, 52rem);
+        text-align: left;
+      }
+
+      .chat-header {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .chat-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+
+      .chat-partner {
+        font-family: "Badger", Arial, sans-serif;
+        font-size: 2rem;
+        letter-spacing: 0.06em;
+        background: linear-gradient(135deg, #fff 0%, #888 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-transform: uppercase;
+      }
+
+      .chat-order-ref {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--muted);
+      }
+
+      /* ── MESSAGE THREAD ── */
+      .messages {
+        width: 100%;
+        min-height: 22rem;
+        max-height: 60vh;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        padding: 1.25rem 0;
+        scrollbar-width: none;
+      }
+
+      .messages::-webkit-scrollbar { display: none; }
+
+      .msg {
+        max-width: 78%;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        animation: msgIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      @keyframes msgIn {
+        from { opacity: 0; transform: translateY(6px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+
+      .msg.mine { align-self: flex-end; align-items: flex-end; }
+      .msg.theirs { align-self: flex-start; align-items: flex-start; }
+
+      .msg-name {
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--muted);
+      }
+
+      .msg-bubble {
+        padding: 0.85rem 1.1rem;
+        border-radius: 1.1rem;
+        font-size: 0.95rem;
+        line-height: 1.55;
+        word-break: break-word;
+      }
+
+      .msg.mine .msg-bubble {
+        background: #fff;
+        color: #000;
+        border-bottom-right-radius: 0.3rem;
+      }
+
+      .msg.theirs .msg-bubble {
+        background: var(--dim);
+        border: 1px solid var(--line);
+        color: #fff;
+        border-bottom-left-radius: 0.3rem;
+      }
+
+      .msg-time {
+        font-size: 0.62rem;
+        color: #555;
+        letter-spacing: 0.06em;
+      }
+
+      /* ── TYPING INDICATOR ── */
+      .typing-indicator {
+        align-self: flex-start;
+        display: none;
+        align-items: center;
+        gap: 5px;
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--line);
+        border-radius: 1.1rem;
+        border-bottom-left-radius: 0.3rem;
+      }
+
+      .typing-indicator.visible { display: flex; }
+
+      .typing-dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--muted);
+        animation: typingBounce 1.2s infinite ease-in-out;
+      }
+
+      .typing-dot:nth-child(2) { animation-delay: 0.15s; }
+      .typing-dot:nth-child(3) { animation-delay: 0.3s; }
+
+      @keyframes typingBounce {
+        0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+        40%            { transform: translateY(-5px); opacity: 1; }
+      }
+
+      /* ── CHAT INPUT ── */
+      .chat-input-area {
+        width: 100%;
+        display: flex;
+        gap: 0.75rem;
+        align-items: flex-end;
+        border-top: 1px solid var(--line);
+        padding-top: 1rem;
+      }
+
+      textarea#chat-input {
+        flex: 1;
+        border: 1px solid var(--line);
+        border-radius: 1.1rem;
+        background: #000;
+        color: var(--fg);
+        padding: 0.85rem 1.1rem;
+        resize: none;
+        min-height: 3rem;
+        max-height: 8rem;
+        line-height: 1.5;
+        font-size: 0.95rem;
+        transition: border-color 0.2s;
+        overflow-y: auto;
+      }
+
+      textarea#chat-input:focus {
+        outline: none;
+        border-color: rgba(255,255,255,0.4);
+      }
+
+      textarea#chat-input::placeholder { color: #555; }
+
+      .send-button {
+        width: 3rem;
+        height: 3rem;
+        border-radius: 999px;
+        border: none;
+        background: #fff;
+        color: #000;
+        font-size: 1.1rem;
+        cursor: pointer;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+      }
+
+      .send-button:hover { transform: scale(1.06); }
+      .send-button:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+
+      /* ── DIVIDER ── */
+      .divider {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: var(--muted);
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+      }
+
+      .divider::before, .divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--line);
+      }
+
+      /* ── FOOTER ── */
+      .site-footer {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 1rem 2rem 1.5rem;
+        border-top: 1px solid var(--line);
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        color: var(--muted);
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        background: #000;
+        z-index: 100;
+      }
+
+      @media (max-width: 640px) {
+        .page-shell { padding: 1rem 1rem 5rem; }
+        .site-footer { flex-direction: column; align-items: center; text-align: center; padding: 0.75rem 1rem 1rem; }
+        .msg { max-width: 90%; }
+        .messages { min-height: 16rem; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <main class="page-shell">
+
+      <!-- ── ENTRY PANEL ── -->
+      <section class="panel panel-active" id="entry-panel">
+        <h1>c0wl</h1>
+        <p class="eyebrow">Same order. Different name. Same chat.</p>
+        <div class="card">
+          <div>
+            <p class="field-label">Your name</p>
+            <input id="input-name" type="text" placeholder="Anonymous" autocomplete="off" maxlength="32" />
+          </div>
+          <div>
+            <p class="field-label">Order number</p>
+            <input id="input-order" type="text" placeholder="C0WL-XXXXX-XXXXX" autocomplete="off" maxlength="20" />
+          </div>
+          <button class="primary-button" id="btn-enter">Connect</button>
+        </div>
+        <p class="status" id="entry-status"></p>
+      </section>
+
+      <!-- ── WAITING PANEL ── -->
+      <section class="panel" id="waiting-panel">
+        <button class="text-button" id="btn-cancel">← Back</button>
+        <h2>Waiting</h2>
+        <p class="eyebrow">Someone with the same order hasn't arrived yet</p>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:1rem;padding:1rem 0;">
+          <span class="order-display" id="wait-order-display"></span>
+          <div class="waiting-badge">
+            <div class="pulse-dot"></div>
+            Listening for your match
+          </div>
+        </div>
+        <p class="eyebrow" style="font-size:0.68rem;max-width:24rem;line-height:1.8;">
+          Share this order number with whoever you bought with. When they enter it, you're in.
+        </p>
+      </section>
+
+      <!-- ── CHAT PANEL ── -->
+      <section class="panel" id="chat-panel">
+        <div class="chat-header">
+          <div class="chat-meta">
+            <span class="chat-partner" id="chat-partner-name"></span>
+            <span class="chat-order-ref" id="chat-order-ref"></span>
+          </div>
+          <button class="text-button" id="btn-leave">Leave</button>
+        </div>
+
+        <div class="messages" id="messages" role="log" aria-live="polite" aria-label="Conversation">
+          <!-- messages rendered here -->
+        </div>
+
+        <div class="typing-indicator" id="typing-indicator" aria-label="Partner is typing">
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+        </div>
+
+        <div class="chat-input-area">
+          <textarea id="chat-input" placeholder="Say something..." rows="1" maxlength="1000"></textarea>
+          <button class="send-button" id="btn-send" aria-label="Send message">↑</button>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="site-footer">
+      <p>c0wl connect</p>
+      <p>Order-linked anonymous chat</p>
+    </footer>
+
+    <script>
+    (() => {
+      // ─── STORAGE KEYS ───────────────────────────────────────────────
+      const ROOMS_KEY     = "c0wl_rooms";
+      const MY_SESSION_KEY = "c0wl_session";
+      const CHANNEL_NAME  = "c0wl_chat_channel";
+
+      // ─── PANELS ─────────────────────────────────────────────────────
+      const panels = {
+        entry:   document.getElementById("entry-panel"),
+        waiting: document.getElementById("waiting-panel"),
+        chat:    document.getElementById("chat-panel"),
+      };
+
+      function showPanel(name) {
+        Object.entries(panels).forEach(([k, el]) => {
+          const active = k === name;
+          el.classList.toggle("panel-active", active);
+          el.setAttribute("aria-hidden", String(!active));
+        });
+      }
+
+      // ─── STATE ──────────────────────────────────────────────────────
+      let myName     = "";
+      let myOrder    = "";
+      let myId       = "";   // unique session id
+      let partnerId  = "";
+      let partnerName= "";
+      let roomKey    = "";   // storage key for this room's messages
+
+      // ─── BROADCAST CHANNEL (real-time cross-tab) ────────────────────
+      let bc = null;
+      try { bc = new BroadcastChannel(CHANNEL_NAME); } catch(e) {}
+
+      function broadcast(payload) {
+        try { if (bc) bc.postMessage(payload); } catch(e) {}
+      }
+
+      // ─── ROOM STORAGE ────────────────────────────────────────────────
+      function getRooms() {
+        try { return JSON.parse(localStorage.getItem(ROOMS_KEY) || "{}"); } catch(e) { return {}; }
+      }
+
+      function saveRooms(rooms) {
+        localStorage.setItem(ROOMS_KEY, JSON.stringify(rooms));
+      }
+
+      function getRoom(key) {
+        return getRooms()[key] || null;
+      }
+
+      function saveRoom(key, data) {
+        const rooms = getRooms();
+        rooms[key] = data;
+        saveRooms(rooms);
+      }
+
+      function normaliseOrder(str) {
+        return str.trim().toUpperCase().replace(/\s+/g, "");
+      }
+
+      function generateId() {
+        return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      }
+
+      function fmtTime(ts) {
+        return new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      }
+
+      // ─── ENTER / MATCH LOGIC ────────────────────────────────────────
+      document.getElementById("btn-enter").addEventListener("click", () => {
+        const nameRaw  = document.getElementById("input-name").value.trim();
+        const orderRaw = document.getElementById("input-order").value.trim();
+        const statusEl = document.getElementById("entry-status");
+
+        if (!nameRaw) { statusEl.textContent = "Enter your name."; return; }
+        if (!orderRaw) { statusEl.textContent = "Enter your order number."; return; }
+
+        statusEl.textContent = "";
+        myName  = nameRaw;
+        myOrder = normaliseOrder(orderRaw);
+        myId    = generateId();
+
+        const key = `c0wl_room_${myOrder}`;
+        roomKey = key;
+
+        const existing = getRoom(key);
+
+        if (!existing) {
+          // First person — create room, wait
+          saveRoom(key, {
+            order: myOrder,
+            participants: [{ id: myId, name: myName, joined: Date.now() }],
+            messages: [],
+          });
+          broadcast({ type: "room_created", order: myOrder, id: myId });
+          enterWaiting();
+
+        } else {
+          const others = existing.participants.filter(p => p.id !== myId);
+          const sameNameMatch = existing.participants.find(p =>
+            p.name.toLowerCase() === myName.toLowerCase()
+          );
+
+          if (sameNameMatch) {
+            // Same name — restore your own session
+            myId = sameNameMatch.id;
+            const partner = others.find(p => p.name.toLowerCase() !== myName.toLowerCase());
+            if (partner) {
+              partnerId   = partner.id;
+              partnerName = partner.name;
+              openChat(existing.messages);
+            } else {
+              enterWaiting();
+            }
+            return;
+          }
+
+          if (others.length > 0) {
+            // Someone is already here with a different name — match!
+            const partner = others[0];
+            partnerId   = partner.id;
+            partnerName = partner.name;
+
+            existing.participants.push({ id: myId, name: myName, joined: Date.now() });
+            saveRoom(key, existing);
+
+            broadcast({ type: "matched", order: myOrder, newcomerId: myId, newcomerName: myName });
+            openChat(existing.messages);
+
+          } else {
+            // Room exists but empty (e.g. other person left) — rejoin as first
+            saveRoom(key, {
+              order: myOrder,
+              participants: [{ id: myId, name: myName, joined: Date.now() }],
+              messages: existing.messages || [],
+            });
+            enterWaiting();
+          }
+        }
+      });
+
+      // Allow Enter key in inputs
+      ["input-name", "input-order"].forEach(id => {
+        document.getElementById(id).addEventListener("keydown", e => {
+          if (e.key === "Enter") document.getElementById("btn-enter").click();
+        });
+      });
+
+      // ─── WAITING ────────────────────────────────────────────────────
+      function enterWaiting() {
+        document.getElementById("wait-order-display").textContent = myOrder;
+        showPanel("waiting");
+        pollForMatch();
+      }
+
+      document.getElementById("btn-cancel").addEventListener("click", () => {
+        leaveRoom();
+        showPanel("entry");
+      });
+
+      let pollTimer = null;
+
+      function pollForMatch() {
+        clearInterval(pollTimer);
+        pollTimer = setInterval(() => {
+          const room = getRoom(roomKey);
+          if (!room) return;
+          const others = room.participants.filter(p => p.id !== myId);
+          if (others.length > 0) {
+            clearInterval(pollTimer);
+            const partner = others[0];
+            partnerId   = partner.id;
+            partnerName = partner.name;
+            openChat(room.messages);
+          }
+        }, 800);
+      }
+
+      // Also listen via BroadcastChannel for instant response
+      if (bc) {
+        bc.onmessage = (e) => {
+          const { type, order, newcomerId, newcomerName } = e.data || {};
+
+          if (type === "matched" && order === myOrder && newcomerId !== myId) {
+            clearInterval(pollTimer);
+            partnerId   = newcomerId;
+            partnerName = newcomerName;
+            const room = getRoom(roomKey);
+            openChat(room ? room.messages : []);
+          }
+
+          if (type === "new_message" && order === myOrder) {
+            renderMessages();
+            scrollMessages();
+          }
+
+          if (type === "typing" && order === myOrder && e.data.fromId !== myId) {
+            showTyping();
+          }
+        };
+      }
+
+      // ─── CHAT ───────────────────────────────────────────────────────
+      function openChat(messages) {
+        document.getElementById("chat-partner-name").textContent = partnerName.toUpperCase();
+        document.getElementById("chat-order-ref").textContent = `ORDER ${myOrder}`;
+        showPanel("chat");
+        renderMessages(messages);
+        scrollMessages();
+        document.getElementById("chat-input").focus();
+      }
+
+      function renderMessages(initialMessages) {
+        const room = getRoom(roomKey);
+        const msgs = initialMessages || (room ? room.messages : []);
+        const container = document.getElementById("messages");
+        container.innerHTML = "";
+
+        if (msgs.length === 0) {
+          const el = document.createElement("div");
+          el.style.cssText = "text-align:center;color:#444;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.12em;padding:2rem 0;";
+          el.textContent = "Connected. Say something.";
+          container.appendChild(el);
+          return;
+        }
+
+        msgs.forEach(msg => {
+          const isMine = msg.senderId === myId;
+          const wrapper = document.createElement("div");
+          wrapper.className = `msg ${isMine ? "mine" : "theirs"}`;
+
+          const name = document.createElement("span");
+          name.className = "msg-name";
+          name.textContent = msg.senderName;
+
+          const bubble = document.createElement("div");
+          bubble.className = "msg-bubble";
+          bubble.textContent = msg.text;
+
+          const time = document.createElement("span");
+          time.className = "msg-time";
+          time.textContent = fmtTime(msg.ts);
+
+          wrapper.appendChild(name);
+          wrapper.appendChild(bubble);
+          wrapper.appendChild(time);
+          container.appendChild(wrapper);
+        });
+      }
+
+      function scrollMessages() {
+        const el = document.getElementById("messages");
+        el.scrollTop = el.scrollHeight;
+      }
+
+      // ─── SEND ────────────────────────────────────────────────────────
+      document.getElementById("btn-send").addEventListener("click", sendMessage);
+
+      document.getElementById("chat-input").addEventListener("keydown", e => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      });
+
+      // Typing indicator
+      let typingTimer = null;
+      document.getElementById("chat-input").addEventListener("input", () => {
+        broadcast({ type: "typing", order: myOrder, fromId: myId });
+        clearTimeout(typingTimer);
+      });
+
+      function sendMessage() {
+        const input = document.getElementById("chat-input");
+        const text = input.value.trim();
+        if (!text) return;
+
+        input.value = "";
+        resizeTextarea(input);
+
+        const msg = {
+          id: generateId(),
+          senderId: myId,
+          senderName: myName,
+          text,
+          ts: Date.now(),
+        };
+
+        const room = getRoom(roomKey);
+        if (room) {
+          room.messages.push(msg);
+          saveRoom(roomKey, room);
+        }
+
+        broadcast({ type: "new_message", order: myOrder, msg });
+        renderMessages();
+        scrollMessages();
+      }
+
+      // Auto-resize textarea
+      const chatInput = document.getElementById("chat-input");
+      chatInput.addEventListener("input", () => resizeTextarea(chatInput));
+
+      function resizeTextarea(el) {
+        el.style.height = "auto";
+        el.style.height = Math.min(el.scrollHeight, 128) + "px";
+      }
+
+      // ─── TYPING DISPLAY ──────────────────────────────────────────────
+      let typingHideTimer = null;
+
+      function showTyping() {
+        const el = document.getElementById("typing-indicator");
+        el.classList.add("visible");
+        scrollMessages();
+        clearTimeout(typingHideTimer);
+        typingHideTimer = setTimeout(() => el.classList.remove("visible"), 2000);
+      }
+
+      // Also poll for new messages (cross-device fallback)
+      let msgPollTimer = null;
+      function startMsgPoll() {
+        msgPollTimer = setInterval(() => {
+          if (panels.chat.classList.contains("panel-active")) {
+            renderMessages();
+            scrollMessages();
+          }
+        }, 1500);
+      }
+
+      function stopMsgPoll() {
+        clearInterval(msgPollTimer);
+      }
+
+      // Start polling when chat opens
+      const chatObserver = new MutationObserver(() => {
+        if (panels.chat.classList.contains("panel-active")) {
+          startMsgPoll();
+        } else {
+          stopMsgPoll();
+        }
+      });
+      chatObserver.observe(panels.chat, { attributes: true, attributeFilter: ["class"] });
+
+      // ─── LEAVE ───────────────────────────────────────────────────────
+      document.getElementById("btn-leave").addEventListener("click", () => {
+        leaveRoom();
+        showPanel("entry");
+      });
+
+      function leaveRoom() {
+        clearInterval(pollTimer);
+        stopMsgPoll();
+        if (roomKey) {
+          const room = getRoom(roomKey);
+          if (room) {
+            room.participants = room.participants.filter(p => p.id !== myId);
+            saveRoom(roomKey, room);
+          }
+        }
+        broadcast({ type: "left", order: myOrder, id: myId });
+        roomKey = partnerId = partnerName = "";
+      }
+
+      // ─── INIT ────────────────────────────────────────────────────────
+      showPanel("entry");
+    })();
+    </script>
+
+  </body>
+</html>
